@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>소네트 — 김민서</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="../styles/main.css?v=20261209" />
+</head>
+<body>
+  <div class="top-fade" aria-hidden="true"></div>
+  <nav class="tick-toc" aria-label="문서 목차"></nav>
+
+  <main class="page prose">
+    <a class="back-link reveal" style="--delay: 0ms" href="../index.html">← 돌아가기</a>
+
+    <header class="case-header reveal" style="--delay: 40ms" data-toc="개요">
+      <h1 style="view-transition-name: case-title-sonnet">소네트</h1>
+      <div class="case-meta-row">
+        <span>2025.07 – 2025.11</span>
+        <span>4인 팀 · K-PaaS 공모전</span>
+        <span>React · TypeScript · Remix · MinIO · K8s PVC</span>
+        <a class="text-link" href="https://github.com/formalBridge/project_alpha" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+
+    <section class="reveal" style="--delay: 90ms" data-toc="문제와 배경">
+      <h2>문제와 배경</h2>
+      <p>
+        음악 감상을 기록하는 블로그 서비스 ‘소네트’에서 사용자가 프로필 사진을 등록·교체할 수 있는 기능을 제안하고 개발을 맡았습니다.
+        문제는 UI 구현을 넘어 <strong>업로드된 파일을 어디에 안전하게 저장할 것인가</strong>였습니다.
+      </p>
+      <p>
+        공모전 주최 측에 별도 파일 서버 제공을 문의했으나, 주어진 클라우드 환경에 컨테이너를 직접 올려 사용하라는 답을 받았습니다.
+        컨테이너 내부 파일시스템에 저장하면 재배포나 컨테이너 교체 시 이미지가 유실될 수 있어, 오픈소스 오브젝트 스토리지인 <code>MinIO</code>를 조사해
+        로컬 <code>Docker Compose</code>와 <code>Kubernetes</code> 배포 설정에 추가하고, 저장 경로를 블록 스토리지 볼륨(<code>PVC</code>)에 연결했습니다.
+      </p>
+    </section>
+
+    <section class="reveal" style="--delay: 150ms" data-toc="업로드 흐름">
+      <h2>프로필 사진 업로드와 상태 설계</h2>
+      <p>
+        설정 화면에서는 <code>URL.createObjectURL</code>로 업로드 전 미리보기를 제공하고, 제출 중에는 버튼을 비활성화해 중복 요청을 막았습니다.
+        서버 <code>Remix action</code>에서는 수정 권한을 확인한 뒤 UUID 기반 키로 MinIO에 파일을 저장하고,
+        사용자 DB에는 이미지 주소(<code>avatarUrl</code>)만 기록해 프로필·네비게이션·팔로우 화면에 일관되게 표시했습니다.
+      </p>
+
+      <figure class="media-frame">
+        <img src="../assets/sonnet/profile-settings.png" width="941" height="473" alt="소네트 계정 설정 화면의 프로필 사진 선택 및 변경 UI" />
+        <figcaption class="media-cap">계정 설정 화면(PR #176 · #198) — 파일 선택 즉시 <code>URL.createObjectURL</code> 미리보기를 제공하고, 업로드 중에는 버튼을 비활성화해 중복 제출을 막았습니다.</figcaption>
+      </figure>
+
+      <figure class="media-frame">
+        <img src="../assets/sonnet/profile-timeline.png" width="941" height="503" alt="소네트 프로필 타임라인과 좌측 네비게이션 아바타 연동 화면" loading="lazy" />
+        <figcaption class="media-cap">프로필·네비게이션 아바타 연동(PR #180 · #182 · #183) — DB의 <code>avatarUrl</code> 단일 소스를 프로필 헤더·사이드바·팔로우 목록에서 공통으로 조회합니다.</figcaption>
+      </figure>
+
+      <!-- Interactive Figure with Spring Segment Control (Lazy Island) -->
+      <figure class="figure-card" data-island="./islands/seg-figure.js">
+        <div class="figure-top">
+          <span class="figure-title">프로필 업로드 상태 전환</span>
+          <div class="seg-group" role="group" aria-label="업로드 상태 선택">
+            <span class="seg-pill" aria-hidden="true"></span>
+            <button class="seg-btn" type="button" aria-pressed="true">선택 · 미리보기</button>
+            <button class="seg-btn" type="button" aria-pressed="false">업로드 중</button>
+            <button class="seg-btn" type="button" aria-pressed="false">저장 완료</button>
+          </div>
+        </div>
+        <div class="figure-stage">
+          <div class="figure-panel" data-active="true">
+            <dl class="figure-kv"><dt>클라이언트</dt><dd><code>URL.createObjectURL(file)</code>로 즉시 미리보기 표시</dd></dl>
+            <dl class="figure-kv"><dt>버튼 상태</dt><dd>활성화 · 새 파일 재선택 가능</dd></dl>
+            <dl class="figure-kv"><dt>네트워크</dt><dd>대기 (서버 요청 전)</dd></dl>
+          </div>
+          <div class="figure-panel" data-active="false">
+            <dl class="figure-kv"><dt>클라이언트</dt><dd>업로드 진행 표시 · 제출 버튼 비활성화(중복 제출 차단)</dd></dl>
+            <dl class="figure-kv"><dt>서버 Action</dt><dd>세션 권한 검증 → UUID 키 생성 → MinIO 객체 저장</dd></dl>
+            <dl class="figure-kv"><dt>영속성</dt><dd>Kubernetes <code>PVC</code> 볼륨에 기록</dd></dl>
+          </div>
+          <div class="figure-panel" data-active="false">
+            <dl class="figure-kv"><dt>DB 반영</dt><dd>사용자 레코드 <code>avatarUrl</code> 갱신 (미등록 시 기본 이미지)</dd></dl>
+            <dl class="figure-kv"><dt>화면 동기화</dt><dd>프로필 · 네비게이션 · 팔로우 목록에 동일 URL 표시</dd></dl>
+            <dl class="figure-kv"><dt>회고 개선점</dt><dd>새 파일 저장 확인 후 기존 파일 삭제 순서로 전환 필요</dd></dl>
+          </div>
+        </div>
+        <figcaption class="figure-caption">PR #165, #174, #176, #180~#183에서 구현한 업로드 및 표시 파이프라인 요약입니다.</figcaption>
+      </figure>
+    </section>
+
+    <section class="offscreen" data-toc="낙관적 업데이트">
+      <h2>좋아요 버튼 · 낙관적 업데이트와 접근성</h2>
+      <p>
+        팀원이 구현한 서버 좋아요 액션 위에서 <code>useFetcher</code>의 요청 의도(<code>like</code> / <code>unlike</code>)를 읽어
+        서버 응답을 기다리지 않고 버튼 상태와 카운트를 즉시 갱신했습니다(PR #196). 요청이 진행 중인 동안에는 버튼을 비활성화해 연속 클릭을 막았고,
+        <code>aria-pressed</code>와 <code>aria-live="polite"</code>로 상태 변화를 보조기기에 전달했습니다.
+      </p>
+
+      <figure class="media-frame">
+        <img src="../assets/sonnet/like-memo-detail.png" width="941" height="262" alt="소네트 메모 상세 화면의 좋아요 버튼과 Spotify 연동 카드" loading="lazy" />
+        <figcaption class="media-cap">메모 상세 화면(PR #196) — <code>useFetcher</code> 낙관적 상태 갱신, 요청 중 중복 클릭 방지, 접근성 속성을 적용한 좋아요 버튼.</figcaption>
+      </figure>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-file">LikeButton.tsx</span>
+          <div class="code-actions">
+            <span class="code-lang">TSX</span>
+            <button class="code-copy" type="button">복사</button>
+          </div>
+        </div>
+        <pre class="code-body"><code><span class="code-line"><span class="code-ln">1</span><span class="code-src"><span class="t-c">// 요청 의도(like/unlike)를 읽어 낙관적 상태를 계산</span></span></span>
+<span class="code-line"><span class="code-ln">2</span><span class="code-src"><span class="t-k">const</span> pendingIntent = fetcher.formData?.<span class="t-f">get</span>(<span class="t-s">"intent"</span>);</span></span>
+<span class="code-line"><span class="code-ln">3</span><span class="code-src"><span class="t-k">const</span> isSubmitting = fetcher.state !== <span class="t-s">"idle"</span>;</span></span>
+<span class="code-line"><span class="code-ln">4</span><span class="code-src"><span class="t-k">const</span> optimisticLiked = pendingIntent</span></span>
+<span class="code-line"><span class="code-ln">5</span><span class="code-src">  ? pendingIntent === <span class="t-s">"like"</span></span></span>
+<span class="code-line"><span class="code-ln">6</span><span class="code-src">  : initialLiked;</span></span>
+<span class="code-line"><span class="code-ln">7</span><span class="code-src"><span class="t-k">const</span> delta = optimisticLiked === initialLiked ? <span class="t-n">0</span> : optimisticLiked ? <span class="t-n">1</span> : -<span class="t-n">1</span>;</span></span>
+<span class="code-line"><span class="code-ln">8</span><span class="code-src"><span class="t-k">const</span> displayCount = initialCount + delta;</span></span>
+<span class="code-line"><span class="code-ln">9</span><span class="code-src"></span></span>
+<span class="code-line"><span class="code-ln">10</span><span class="code-src"><span class="t-k">return</span> (</span></span>
+<span class="code-line"><span class="code-ln">11</span><span class="code-src">  &lt;<span class="t-t">button</span> <span class="t-a">type</span>=<span class="t-s">"submit"</span> <span class="t-a">disabled</span>={isSubmitting} <span class="t-a">aria-pressed</span>={optimisticLiked}&gt;</span></span>
+<span class="code-line"><span class="code-ln">12</span><span class="code-src">    &lt;<span class="t-t">span</span> <span class="t-a">aria-live</span>=<span class="t-s">"polite"</span>&gt;{displayCount}&lt;/<span class="t-t">span</span>&gt;</span></span>
+<span class="code-line"><span class="code-ln">13</span><span class="code-src">  &lt;/<span class="t-t">button</span>&gt;</span></span>
+<span class="code-line"><span class="code-ln">14</span><span class="code-src">);</span></span></code></pre>
+      </div>
+    </section>
+
+    <section class="offscreen" data-toc="PR 기록과 회고">
+      <h2>주요 PR 기록과 회고</h2>
+      <table class="hairline-table">
+        <tbody>
+          <tr><th scope="row">PR #165</th><td>MinIO Service·StatefulSet·PVC 볼륨 및 이미지 도메인 Ingress 설정 추가</td></tr>
+          <tr><th scope="row">PR #174</th><td>Docker Compose 로컬 MinIO 구성, SDK 연동(버킷 확인·업로드·조회·삭제), 테스트 라우트</td></tr>
+          <tr><th scope="row">PR #176</th><td>설정 화면 미리보기·업로드, UUID 키 저장, <code>avatarUrl</code> DB 및 프로필 표시 연결</td></tr>
+          <tr><th scope="row">PR #180·182·183</th><td>프로필·네비게이션·팔로우 화면 전역 아바타 표시 및 기본 이미지 폴백 통일</td></tr>
+          <tr><th scope="row">PR #196</th><td>좋아요 버튼 낙관적 업데이트, 요청 중 중복 클릭 방지, <code>aria-pressed</code>·<code>aria-live</code> 적용</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 20px">
+        현재 프로필 교체 로직은 기존 이미지를 먼저 삭제한 뒤 새 이미지를 업로드하는 순서입니다.
+        업로드가 중간에 실패하면 프로필 사진이 비게 되는 위험이 있어, 다시 설계한다면 새 이미지 저장 성공을 확인한 뒤
+        이전 객체를 정리하는 순서로 보완해야 한다는 점을 회고로 남겼습니다.
+      </p>
+    </section>
+
+    <footer class="site-footer">
+      <a class="text-link" href="../index.html">← 목록으로</a>
+      <a class="text-link" href="./concrete.html">다음 프로젝트: concrete →</a>
+    </footer>
+  </main>
+
+  <nav class="dock" aria-label="주요 내비게이션">
+    <a class="dock-item" href="../index.html" aria-label="홈">
+      <span class="dock-tip">홈</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+    </a>
+    <a class="dock-item" href="./sonnet.html" aria-current="page" aria-label="프로젝트">
+      <span class="dock-tip">프로젝트</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
+    </a>
+    <a class="dock-item" href="../writing/ai-verification.html" aria-label="글">
+      <span class="dock-tip">글</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    </a>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <a class="dock-item" href="https://github.com/alstj0127" target="_blank" rel="noreferrer" aria-label="GitHub">
+      <span class="dock-tip">GitHub</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+    </a>
+    <a class="dock-item" href="https://www.linkedin.com/in/minseo-kim-451ab9448/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+      <span class="dock-tip">LinkedIn</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+    </a>
+    <a class="dock-item" href="mailto:minoes.dev@gmail.com" aria-label="이메일">
+      <span class="dock-tip">이메일</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    </a>
+  </nav>
+
+  <script type="module" src="../scripts/motion.js"></script>
+</body>
+</html>

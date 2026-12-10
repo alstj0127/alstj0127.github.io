@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>파일 서버 없이 이미지 저장소 구축하기 — 김민서</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="../styles/main.css?v=20261209" />
+</head>
+<body>
+  <div class="top-fade" aria-hidden="true"></div>
+  <nav class="tick-toc" aria-label="문서 목차"></nav>
+
+  <main class="page prose">
+    <a class="back-link reveal" style="--delay: 0ms" href="../index.html">← 돌아가기</a>
+
+    <header class="case-header reveal" style="--delay: 40ms" data-toc="개요">
+      <h1 style="view-transition-name: case-title-minio-pvc">파일 서버 없이 이미지 저장소 구축하기</h1>
+      <div class="case-meta-row">
+        <span>2025.10.24</span>
+        <span>소네트 · MinIO &amp; Kubernetes PVC 기록</span>
+      </div>
+    </header>
+
+    <section class="reveal" style="--delay: 90ms" data-toc="제약 조건">
+      <h2>주어진 환경의 제약</h2>
+      <p>
+        K-PaaS 활용 공모전에서 프로필 사진 업로드 기능을 개발할 때, 별도 오브젝트 스토리지(S3 등)나 파일 서버가 제공되지 않았습니다.
+        애플리케이션 컨테이너 내부 디스크에 이미지를 저장하면 배포가 새로 일어나거나 파드가 재시작될 때 업로드된 사진이 모두 사라지는 문제가 있었습니다.
+      </p>
+    </section>
+
+    <section class="reveal" style="--delay: 150ms" data-toc="MinIO와 PVC 연결">
+      <h2>MinIO 컨테이너와 블록 스토리지 볼륨 연결</h2>
+      <p>
+        직접 실행할 수 있는 오픈소스 스토리지인 <code>MinIO</code>를 선택해 로컬 <code>Docker Compose</code>와
+        <code>Kubernetes</code> 매니페스트에 구성하고, 데이터 경로를 영구 볼륨(<code>PVC</code>)에 마운트했습니다.
+        업로드 시에는 UUID 기반 객체 키로 파일을 저장하고 DB에는 <code>avatarUrl</code> 문자열만 보관해,
+        프로필·네비게이션·팔로우 화면 어디서든 동일한 이미지를 불러오도록 연결했습니다.
+      </p>
+    </section>
+
+    <footer class="site-footer">
+      <a class="text-link" href="./ai-verification.html">← 이전 글</a>
+      <a class="text-link" href="./damrakjae.html">다음 글: 130명 규모 동아리 운영 기록 →</a>
+    </footer>
+  </main>
+
+  <nav class="dock" aria-label="주요 내비게이션">
+    <a class="dock-item" href="../index.html" aria-label="홈">
+      <span class="dock-tip">홈</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+    </a>
+    <a class="dock-item" href="../projects/sonnet.html" aria-label="프로젝트">
+      <span class="dock-tip">프로젝트</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
+    </a>
+    <a class="dock-item" href="./minio-pvc.html" aria-current="page" aria-label="글">
+      <span class="dock-tip">글</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    </a>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <a class="dock-item" href="https://github.com/alstj0127" target="_blank" rel="noreferrer" aria-label="GitHub">
+      <span class="dock-tip">GitHub</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+    </a>
+    <a class="dock-item" href="https://www.linkedin.com/in/minseo-kim-451ab9448/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+      <span class="dock-tip">LinkedIn</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+    </a>
+    <a class="dock-item" href="mailto:minoes.dev@gmail.com" aria-label="이메일">
+      <span class="dock-tip">이메일</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    </a>
+  </nav>
+
+  <script type="module" src="../scripts/motion.js"></script>
+</body>
+</html>
