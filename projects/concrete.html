@@ -126,6 +126,44 @@
     </section>
 
 
+    <section id="code-reading" class="reveal" style="--delay: 170ms" data-toc="코드 읽기">
+      <h2>코드 읽기: 목록 이름을 바꾸면 무슨 일이 생기나</h2>
+      <p>
+        concrete 앱은 할 일이 자기 목록을 ID가 아니라 <strong>이름</strong>으로 기억합니다.
+        화면도 이름이 같은지로 목록을 나눕니다(<code>todo.project === bucket.name</code>).
+        그래서 목록 이름을 바꾸면 <code>moveProjectPlans</code>가 할 일·일정·휴지통을 모두 돌며 옛 이름을 새 이름으로 고칩니다.
+        이걸 빠뜨리면 할 일이 어느 목록에도 안 보이고, 휴지통에서 복원한 항목은 없는 목록으로 돌아갑니다.
+      </p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span class="code-file">src/hooks/usePersonalPlans.ts</span>
+          <div class="code-actions">
+            <span class="code-lang">TS</span>
+            <button class="code-copy" type="button">복사</button>
+          </div>
+        </div>
+        <pre class="code-body"><code><span class="code-line"><span class="code-ln">134</span><span class="code-src"><span class="t-k">const</span> <span class="t-f">moveProjectPlans</span> = (previousName: <span class="t-t">string</span>, nextName: <span class="t-t">string</span>) =&gt; {</span></span>
+<span class="code-line"><span class="code-ln">135</span><span class="code-src">  <span class="t-k">const</span> <span class="t-f">movePlan</span> = &lt;<span class="t-t">T</span> <span class="t-k">extends</span> { project?: <span class="t-t">string</span> }&gt;(plan: <span class="t-t">T</span>): <span class="t-t">T</span> =&gt;</span></span>
+<span class="code-line"><span class="code-ln">136</span><span class="code-src">    plan.project === previousName ? { ...plan, project: nextName } : plan</span></span>
+<span class="code-line"><span class="code-ln">137</span><span class="code-src">  <span class="t-f">setTodos</span>((current) =&gt; current.<span class="t-f">map</span>(movePlan))</span></span>
+<span class="code-line"><span class="code-ln">138</span><span class="code-src">  <span class="t-f">setEvents</span>((current) =&gt; current.<span class="t-f">map</span>(movePlan))</span></span>
+<span class="code-line"><span class="code-ln">139</span><span class="code-src">  <span class="t-f">setTrash</span>(...)  <span class="t-c">// 휴지통 항목도 같은 방식으로 이름 변경</span></span></span>
+<span class="code-line"><span class="code-ln"></span><span class="code-src"><span class="t-c">  …</span></span></span>
+<span class="code-line"><span class="code-ln">154</span><span class="code-src">  <span class="t-k">if</span> (previous.name !== input.name) <span class="t-f">moveProjectPlans</span>(previous.name, input.name)</span></span></code></pre>
+      </div>
+
+      <p>
+        <code>{ ...plan, project: nextName }</code>는 원래 객체를 고치지 않고 이름만 바꾼 새 객체를 만듭니다.
+        React가 상태 변화를 알아차리려면 이렇게 새 객체여야 합니다.
+      </p>
+      <p>
+        이 구조를 확인하고 <a class="text-link" href="#api">API v1</a>에서는 목록을 ID로 참조하게 바꿨습니다.
+        ID로 연결하면 이름 변경은 목록 하나만 고치면 되고, 위 함수와 154줄은 이름 변경에는 필요 없어집니다.
+        목록을 삭제할 때 할 일을 기본 목록으로 옮기는 처리만 남습니다.
+      </p>
+    </section>
+
     <section id="api" class="offscreen" data-toc="PR 기록과 API 대조">
       <h2>주요 PR 기록과 API v1 대조</h2>
       <table class="hairline-table">
