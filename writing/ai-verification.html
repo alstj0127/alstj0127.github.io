@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AI 에이전트에게 근거를 요구하며 일하는 법 — 김민서</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="../styles/main.css?v=20261212b" />
+  <link rel="stylesheet" href="../styles/main.css?v=20261212c" />
 </head>
 <body>
   <div class="top-fade" aria-hidden="true"></div>
@@ -26,8 +26,8 @@
       <h2>왜 화면 검증만으로는 부족했나</h2>
       <p>
         API v1 명세를 작성한 뒤 처음에는 데모 앱을 직접 조작하며 화면 동작을 확인했습니다.
-        하지만 필드 이름의 미세한 차이, 목록을 ID 대신 이름으로 연결하는 내부 구조, 반복 할 일의 완료 상태가 단일 값으로 저장되는 문제처럼
-        화면 겉면에서는 드러나지 않는 모델 차이는 UI 조작만으로 찾아낼 수 없었습니다.
+        하지만 필드 이름이 조금씩 다른 것, 목록을 ID 대신 이름으로 연결하는 내부 구조, 반복 할 일의 완료 상태가 단일 값으로 저장되는 문제처럼
+        화면에서는 보이지 않는 차이는 앱을 눌러 보는 것만으로 찾을 수 없었습니다.
       </p>
     </section>
 
@@ -38,12 +38,12 @@
       </p>
       <ul>
         <li><strong>모든 판정에 파일 경로와 줄 번호를 붙일 것</strong> — 근거 없는 요약은 채택하지 않습니다.</li>
-        <li><strong>핵심 주장은 다른 에이전트가 코드에서 재확인할 것</strong> — 첫 번째 분석의 확증 편향을 줄입니다.</li>
+        <li><strong>핵심 주장은 다른 에이전트가 코드에서 재확인할 것</strong> — 첫 번째 에이전트가 자기 판단을 맞다고 믿고 넘어가는 걸 막기 위해서입니다.</li>
       </ul>
       <p>
         이 재확인 단계에서 첫 에이전트가 보고한 <code>PUT /lists/order</code> 경로 충돌 주장이 실제로는
         <code>/lists/{id}</code>에 <code>PUT</code> 핸들러가 존재하지 않아 충돌이 아니라는 사실이 드러났고,
-        오탐 1건을 사전에 걸러낸 뒤 확인된 차이만 Notion 명세 3차 초안에 반영할 수 있었습니다.
+        틀린 판정 1건을 명세에 넣기 전에 걸러낸 뒤 확인된 차이만 Notion 명세 3차 초안에 반영할 수 있었습니다.
       </p>
     </section>
 

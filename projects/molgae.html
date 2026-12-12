@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>molgae — 김민서</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="../styles/main.css?v=20261212b" />
+  <link rel="stylesheet" href="../styles/main.css?v=20261212c" />
 </head>
 <body>
   <div class="top-fade" aria-hidden="true"></div>
@@ -28,11 +28,8 @@
       <h2>말없이 마주치는 실시간 산책 게임</h2>
       <p>
         ‘모르는개산책(molgae)’은 공원에서 강아지와 산책하다가 다른 사람의 강아지를 말없이 마주치는
-        실시간 멀티플레이 웹 게임입니다. 혼자 기획하고 공개 주소에 배포했습니다.
-      </p>
-      <p>
-        <strong>코드는 AI 코딩 에이전트가 작성했습니다.</strong> 저는 기획·범위 결정과 검증을 맡았고,
-        아래에는 그중 제가 내린 결정 세 가지를 적었습니다.
+        실시간 멀티플레이 웹 게임입니다. 혼자 기획해 공개 주소에 올려 두고 개발하고 있습니다.
+        코드는 AI 코딩 에이전트가 쓰고, 저는 무엇을 만들지 정하고 결과를 확인합니다.
       </p>
 
       <figure class="media-frame">
@@ -41,23 +38,34 @@
       </figure>
     </section>
 
-    <section class="reveal" style="--delay: 150ms" data-toc="내린 결정 3가지">
-      <h2>제가 내린 결정 세 가지</h2>
+    <section class="reveal" style="--delay: 150ms" data-toc="고민이 컸던 결정">
+      <h2>고민이 컸던 결정 세 가지</h2>
       <p>
-        <strong>1. 혼자 개발해도 검증 공백이 생기지 않게.</strong>
-        리뷰어가 없어 검증되지 않은 코드가 master에 들어갈 수 있었습니다. 그래서 하루 한 PR, PR마다 빌드 CI,
-        브랜치 보호(PR로만 변경, 최신 상태 필수)를 적용했습니다. 머지 뒤에 푸시한 커밋이 master에서 빠진 것을 발견해
-        cherry-pick PR로 복구했고, 이후에는 브랜치를 지우기 전에 내용이 모두 들어갔는지 확인합니다.
+        <strong>1. 리뷰어가 없을 때 검증을 어떻게 할까.</strong>
+        혼자 개발하면 코드를 봐 줄 사람이 없어서, 확인 안 된 코드가 그대로 master에 들어갈 수 있었습니다.
+        그래서 브랜치 보호를 걸어 모든 변경을 PR로만 올리게 하고, PR마다 빌드 CI가 통과해야 머지되게 했습니다.
+        기획을 구체적으로 세우고 로드맵에 맞춰 체계적으로 진행해 보고 싶었고, AI가 한 번에 많이 바꾸면 제가 확인할 수 있는 양을 넘기 때문에
+        하루치 작업(1일 차, 2일 차…)을 PR 하나로 묶었습니다.
+      </p>
+      <p>
+        한 번은 머지한 뒤 같은 브랜치에 푸시한 커밋이 master에서 빠진 걸 발견해 cherry-pick PR로 되살렸습니다.
+        그 뒤로는 브랜치를 지우기 전에 내용이 다 들어갔는지 확인합니다. 12월 2일부터 11일까지 PR 25개를 이 방식으로 머지했습니다.
       </p>
       <p>
         <strong>2. 무료 서버가 잠들어도 사용자가 떠나지 않게.</strong>
-        계획했던 GCP 계정이 정지돼 서버를 Render 무료 플랜으로 옮겼습니다. 15분 동안 접속이 없으면 서버가 잠드는 한계가 생겼고,
-        사용자가 고장으로 오해하고 떠나지 않도록 ‘깨우는 중’ 안내와 5초 간격 자동 재시도를 넣었습니다.
+        원래 쓰려던 GCP 계정이 정지돼 서버를 Render 무료 플랜으로 옮겼습니다. 무료 플랜은 15분 동안 접속이 없으면 서버가 잠들고,
+        깨어나는 동안 화면이 멈춰 있으면 사용자는 고장 난 줄 알고 나갈 수 있습니다. 그래서 '서버를 깨우는 중' 안내를 띄우고 5초마다 자동으로 다시 연결하게 했습니다.
+        아직 사용자가 적어 효과를 숫자로 확인하지는 못했고, 서버가 깨어나는 시간과 그사이 나가는 사람 수를 재 보는 것이 다음 할 일입니다.
       </p>
       <p>
-        <strong>3. 피드백의 진짜 원인 찾기.</strong>
-        친구 테스트 반응 5개를 원인별로 나눠 맵 축소와 배율 조절 바는 반영했습니다. 핵심(산책과 말없는 만남)과 무관한 낚시 기능 요청은
-        ‘손으로 할 행동이 없다’는 신호로 보고, 냄새 맡기·짖기 같은 산책 행동으로 채웠습니다.
+        <strong>3. 친구 피드백, 그대로 받지 않고 원인을 읽기.</strong>
+        친구들과 실제로 플레이하고 반응 5개를 원인별로 나눴습니다. "맵이 너무 넓다"는 빈 잔디가 많아 마주치기 어려웠던 게 맞아 맵을 줄였고,
+        "화면이 너무 작다"는 캐릭터가 큰 화면에서 점처럼 보였던 게 맞아 기본 배율을 올리고 배율 조절 바를 넣었습니다.
+      </p>
+      <p>
+        "낚시가 있으면 재밌겠다"는 그대로 받지 않았습니다. 이 게임의 중심은 산책과 말없는 만남이라 낚시는 맞지 않았고,
+        그 요청을 '산책하는 동안 손으로 할 게 없다'는 신호로 읽었습니다. 그래서 버티기·부르기·짖기·흔들기와 달리기 같은 산책 행동을 넣었고, 냄새 맡기도 넣을 예정입니다.
+        친구 테스트 2차에서 '넓다·작다'가 해결됐는지 다시 확인할 계획입니다.
       </p>
 
       <figure class="media-frame">
@@ -69,32 +77,61 @@
         <img src="../assets/molgae/mobile-actions-multitouch.png" width="780" height="1688" alt="모바일 390x844 환경에서 조이스틱과 2x2 행동 버튼 화면" loading="lazy" />
         <figcaption class="media-cap">모바일(390×844) — 조이스틱과 행동 버튼을 확인한 화면.</figcaption>
       </figure>
+    </section>
+
+    <section class="reveal" style="--delay: 170ms" data-toc="일부러 미룬 디자인">
+      <h2>"강아지가 못생겼다"는 일부러 미뤘습니다</h2>
+      <p>
+        같은 친구 테스트에서 "강아지가 못생겼다"는 반응도 있었습니다. 처음부터 버릴 생각으로 그린 임시 그림이라 예상한 반응이었고,
+        지금 고치면 게임이 재미있는지 확인하는 일이 늦어진다고 봤습니다. 그래서 디자인은 뒤로 미루고 산책 기능(v0.2)을 먼저 끝냈습니다.
+      </p>
+      <p>
+        v0.2를 마무리한 뒤 v0.3으로 넘어가기 전부터 디자인 작업을 함께 진행하고 있습니다.
+        3D 모델을 8방향 픽셀 그림으로 바꿔 주는 강아지 스튜디오를 따로 만들어, 사람 옆에 세웠을 때의 크기와 16개 견종의 생김새를 하나씩 다듬는 중입니다.
+        아직 게임에는 넣기 전이고, <a class="text-link" href="https://github.com/alstj0127/Molgae/pull/26" target="_blank" rel="noreferrer">PR #26</a>에서 검토하고 있습니다.
+      </p>
+      <div class="media-grid">
+        <figure class="media-frame">
+          <img src="../assets/molgae/breed-sheet.png" width="3840" height="2240" alt="v0.1 임시 강아지 그림 시트 — 둥근 도형으로 그린 강아지 8방향" loading="lazy" />
+          <figcaption class="media-cap">전(v0.1 임시 그림) — 친구 테스트에서 "못생겼다"는 반응을 받은 그림.</figcaption>
+        </figure>
+        <figure class="media-frame">
+          <img src="../assets/molgae/studio-breeds-2x.png" width="900" height="450" alt="강아지 스튜디오에서 만든 픽셀 강아지 다섯 견종이 사람과 목줄로 연결된 모습" loading="lazy" />
+          <figcaption class="media-cap">지금(스튜디오 작업 중) — 게임 배율 2배에서 사람 옆에 세운 다섯 견종.</figcaption>
+        </figure>
+      </div>
 
       <figure class="figure-card" data-island="./islands/seg-figure.js">
         <div class="figure-top">
           <span class="figure-title">결정 요약</span>
           <div class="seg-group" role="group" aria-label="결정 선택">
             <span class="seg-pill" aria-hidden="true"></span>
-            <button class="seg-btn" type="button" aria-pressed="true">검증 공백</button>
+            <button class="seg-btn" type="button" aria-pressed="true">검증</button>
             <button class="seg-btn" type="button" aria-pressed="false">서버 절전</button>
-            <button class="seg-btn" type="button" aria-pressed="false">피드백 해석</button>
+            <button class="seg-btn" type="button" aria-pressed="false">피드백</button>
+            <button class="seg-btn" type="button" aria-pressed="false">디자인</button>
           </div>
         </div>
         <div class="figure-stage">
           <div class="figure-panel" data-active="true">
-            <dl class="figure-kv"><dt>문제</dt><dd>리뷰어 없이 검증되지 않은 코드가 master에 들어갈 수 있음</dd></dl>
-            <dl class="figure-kv"><dt>결정</dt><dd>하루 한 PR · PR마다 빌드 CI · 브랜치 보호</dd></dl>
-            <dl class="figure-kv"><dt>복구</dt><dd>빠진 커밋을 cherry-pick PR로 복구, 브랜치 삭제 전 반영 여부 확인</dd></dl>
+            <dl class="figure-kv"><dt>문제</dt><dd>리뷰어가 없어 확인 안 된 코드가 master에 들어갈 수 있음</dd></dl>
+            <dl class="figure-kv"><dt>결정</dt><dd>PR로만 변경 · PR마다 빌드 CI · 하루치 작업을 PR 하나로</dd></dl>
+            <dl class="figure-kv"><dt>결과</dt><dd>12/2~12/11 PR 25개 머지 · 빠진 커밋은 cherry-pick PR로 복구</dd></dl>
           </div>
           <div class="figure-panel" data-active="false">
-            <dl class="figure-kv"><dt>문제</dt><dd>GCP 정지로 Render 무료 플랜 이전 · 15분 미접속 시 서버 절전</dd></dl>
-            <dl class="figure-kv"><dt>결정</dt><dd>‘깨우는 중’ 안내 + 5초 간격 자동 재시도</dd></dl>
-            <dl class="figure-kv"><dt>목표</dt><dd>사용자가 고장으로 오해하고 떠나지 않게</dd></dl>
+            <dl class="figure-kv"><dt>문제</dt><dd>Render 무료 플랜 · 15분 미접속 시 서버 절전</dd></dl>
+            <dl class="figure-kv"><dt>결정</dt><dd>'깨우는 중' 안내 + 5초마다 자동 재연결</dd></dl>
+            <dl class="figure-kv"><dt>다음</dt><dd>깨어나는 시간과 그사이 나가는 사람 수 측정</dd></dl>
           </div>
           <div class="figure-panel" data-active="false">
-            <dl class="figure-kv"><dt>입력</dt><dd>친구 테스트 반응 5개를 원인별로 분류</dd></dl>
-            <dl class="figure-kv"><dt>반영</dt><dd>맵 축소 · 배율 조절 바</dd></dl>
-            <dl class="figure-kv"><dt>해석</dt><dd>낚시 요청 → ‘손으로 할 행동이 없다’ → 냄새 맡기·짖기</dd></dl>
+            <dl class="figure-kv"><dt>반영</dt><dd>넓다 → 맵 축소 · 작다 → 기본 배율 상향과 배율 바</dd></dl>
+            <dl class="figure-kv"><dt>다르게 읽음</dt><dd>낚시 요청 → '손으로 할 게 없다' → 버티기·부르기·짖기·흔들기</dd></dl>
+            <dl class="figure-kv"><dt>다음</dt><dd>냄새 맡기 추가 · 친구 테스트 2차</dd></dl>
+          </div>
+          <div class="figure-panel" data-active="false">
+            <dl class="figure-kv"><dt>판단</dt><dd>임시 그림이라 예상한 반응 · 재미 확인이 먼저</dd></dl>
+            <dl class="figure-kv"><dt>순서</dt><dd>v0.2 산책 기능 완료 → v0.3 전 디자인 병행</dd></dl>
+            <dl class="figure-kv"><dt>지금</dt><dd>강아지 스튜디오 · 16개 견종 · PR #26 검토 중</dd></dl>
           </div>
         </div>
         <figcaption class="figure-caption">2026년 12월 molgae 개발 중 내린 결정 요약입니다.</figcaption>
