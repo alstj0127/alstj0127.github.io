@@ -7,7 +7,7 @@
   <link rel="icon" href="https://github.com/alstj0127.png?size=64" />
   <link rel="apple-touch-icon" href="https://github.com/alstj0127.png?size=180" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="../styles/main.css?v=20261212e" />
+  <link rel="stylesheet" href="../styles/main.css?v=20261213a" />
 </head>
 <body>
   <div class="top-fade" aria-hidden="true"></div>
@@ -29,7 +29,7 @@
     <section class="reveal" style="--delay: 90ms" data-toc="프로젝트 개요">
       <h2>말없이 마주치는 실시간 산책 게임</h2>
       <p>
-        ‘모르는개산책(molgae)’은 공원에서 강아지와 산책하다가 다른 사람의 강아지를 말없이 마주치는
+        '모르는개산책(molgae)'은 공원에서 강아지와 산책하다가 다른 사람의 강아지를 말없이 마주치는
         실시간 멀티플레이 웹 게임입니다. 혼자 기획해 공개 주소에 올려 두고 개발하고 있습니다.
         코드는 AI 코딩 에이전트가 쓰고, 저는 무엇을 만들지 정하고 결과를 확인합니다.
       </p>
@@ -43,31 +43,32 @@
     <section class="reveal" style="--delay: 150ms" data-toc="고민이 컸던 결정">
       <h2>고민이 컸던 결정 세 가지</h2>
       <p>
-        <strong>1. 리뷰어가 없을 때 검증을 어떻게 할까.</strong>
-        혼자 개발하면 코드를 봐 줄 사람이 없어서, 확인 안 된 코드가 그대로 master에 들어갈 수 있었습니다.
+        <strong>1. 리뷰어가 없을 때 검증을 어떻게 할까?</strong>
+        혼자 개발하면 코드를 봐 줄 사람이 없어서, 검증되지 않은 코드가 그대로 master에 들어갈 수 있었습니다.
         그래서 브랜치 보호를 걸어 모든 변경을 PR로만 올리게 하고, PR마다 빌드 CI가 통과해야 머지되게 했습니다.
-        기획을 구체적으로 세우고 로드맵에 맞춰 체계적으로 진행해 보고 싶었고, AI가 한 번에 많이 바꾸면 제가 확인할 수 있는 양을 넘기 때문에
-        하루치 작업(1일 차, 2일 차…)을 PR 하나로 묶었습니다.
+        기획을 구체적으로 세우고 로드맵에 맞춰 체계적으로 진행해 보고 싶었습니다.
+        또 AI가 한 번에 많이 바꾸면 제가 확인할 수 있는 양을 넘기 때문에, 하루치 작업(1일 차, 2일 차…)을 기본 단위로 잡았습니다.
       </p>
       <p>
-        한 번은 머지한 뒤 같은 브랜치에 푸시한 커밋이 master에서 빠진 걸 발견해 cherry-pick PR로 되살렸습니다.
-        그 뒤로는 브랜치를 지우기 전에 내용이 다 들어갔는지 확인합니다. 12월 2일부터 11일까지 PR 25개를 이 방식으로 머지했습니다.
+        한 번은 머지한 뒤 같은 브랜치에 푸시한 커밋이 master에서 빠진 걸 발견해 cherry-pick PR로 복구했습니다.
+        그 뒤로는 브랜치를 지우기 전에 내용이 다 들어갔는지 확인합니다. 하루치 작업 PR에 중간 수정·보완 PR까지 더해, 2026.12.02부터 12.11까지 PR 25개를 이 방식으로 머지했습니다.
       </p>
       <p>
         <strong>2. 무료 서버가 잠들어도 사용자가 떠나지 않게.</strong>
-        원래 쓰려던 GCP 계정이 정지돼 서버를 Render 무료 플랜으로 옮겼습니다. 무료 플랜은 15분 동안 접속이 없으면 서버가 잠들고,
+        원래 쓰려던 GCP 계정이 계정 단위 제한(Account Restricted)에 걸려 이의 제기 중이라, 서버를 Render 무료 플랜으로 옮겼습니다. 무료 플랜은 15분 동안 접속이 없으면 서버가 잠들고,
         깨어나는 동안 화면이 멈춰 있으면 사용자는 고장 난 줄 알고 나갈 수 있습니다. 그래서 '서버를 깨우는 중' 안내를 띄우고 5초마다 자동으로 다시 연결하게 했습니다.
-        아직 사용자가 적어 효과를 숫자로 확인하지는 못했고, 서버가 깨어나는 시간과 그사이 나가는 사람 수를 재 보는 것이 다음 할 일입니다.
+        아직 사용자가 적어 효과를 숫자로 확인하지는 못했고, 서버가 깨어나는 시간과 그사이 이탈하는 사용자 수를 측정하는 것이 다음 과제입니다.
       </p>
       <p>
         <strong>3. 친구 피드백, 그대로 받지 않고 원인을 읽기.</strong>
-        친구들과 실제로 플레이하고 반응 5개를 원인별로 나눴습니다. "맵이 너무 넓다"는 빈 잔디가 많아 마주치기 어려웠던 게 맞아 맵을 줄였고,
-        "화면이 너무 작다"는 캐릭터가 큰 화면에서 점처럼 보였던 게 맞아 기본 배율을 올리고 배율 조절 바를 넣었습니다.
+        친구들과 실제로 플레이하고 반응 5개를 원인별로 나눴습니다. "맵이 너무 넓다"는 빈 잔디가 많아 서로 마주치기 어려운 것이 원인이었으므로 맵을 줄였고,
+        "화면이 너무 작다"는 캐릭터가 큰 화면에서 점처럼 보였기 때문에 기본 배율을 올리고 배율 조절 바를 넣었습니다.
+        "할 게 없다"는 핵심 산책 기능이 아직 다음 버전(v0.2)에 있었으니 예상한 반응이었고, "강아지가 못생겼다"는 아래에서 따로 다룹니다.
       </p>
       <p>
         "낚시가 있으면 재밌겠다"는 그대로 받지 않았습니다. 이 게임의 중심은 산책과 말없는 만남이라 낚시는 맞지 않았고,
-        그 요청을 '산책하는 동안 손으로 할 게 없다'는 신호로 읽었습니다. 그래서 버티기·부르기·짖기·흔들기와 달리기 같은 산책 행동을 넣었고, 냄새 맡기도 넣을 예정입니다.
-        친구 테스트 2차에서 '넓다·작다'가 해결됐는지 다시 확인할 계획입니다.
+        그 요청을 '산책하는 동안 손으로 할 게 없다'는 신호로 읽었습니다. 그래서 행동 버튼 4개(버티기·부르기·짖기·흔들기)와 달리기를 넣었고, 냄새 맡기도 넣을 예정입니다.
+        2차 친구 테스트에서 맵 크기와 화면 배율 문제가 해결됐는지 다시 확인할 계획입니다.
       </p>
 
       <figure class="media-frame">
@@ -82,7 +83,7 @@
     </section>
 
     <section class="reveal" style="--delay: 170ms" data-toc="일부러 미룬 디자인">
-      <h2>"강아지가 못생겼다"는 일부러 미뤘습니다</h2>
+      <h2>"강아지가 못생겼다"는 피드백은 일부러 미뤘습니다</h2>
       <p>
         같은 친구 테스트에서 "강아지가 못생겼다"는 반응도 있었습니다. 처음부터 버릴 생각으로 그린 임시 그림이라 예상한 반응이었고,
         지금 고치면 게임이 재미있는지 확인하는 일이 늦어진다고 봤습니다. 그래서 디자인은 뒤로 미루고 산책 기능(v0.2)을 먼저 끝냈습니다.
@@ -90,16 +91,16 @@
       <p>
         v0.2를 마무리한 뒤 v0.3으로 넘어가기 전부터 디자인 작업을 함께 진행하고 있습니다.
         3D 모델을 8방향 픽셀 그림으로 바꿔 주는 강아지 스튜디오를 따로 만들어, 사람 옆에 세웠을 때의 크기와 16개 견종의 생김새를 하나씩 다듬는 중입니다.
-        아직 게임에는 넣기 전이고, <a class="text-link" href="https://github.com/alstj0127/Molgae/pull/26" target="_blank" rel="noreferrer">PR #26</a>에서 검토하고 있습니다.
+        아직 게임에 반영하기 전이며, <a class="text-link" href="https://github.com/alstj0127/Molgae/pull/26" target="_blank" rel="noreferrer">PR #26</a>에서 검토하고 있습니다.
       </p>
       <figure class="media-frame">
-        <img src="../assets/molgae/breed-sheet.png" width="3840" height="2240" alt="v0.1 임시 강아지 그림 시트 — 둥근 도형으로 그린 견종 3종의 8방향 모습" loading="lazy" />
-        <figcaption class="media-cap">전(v0.1 임시 그림) — 친구 테스트에서 "못생겼다"는 반응을 받은 그림. 견종 3종을 8방향으로 그렸습니다.</figcaption>
+        <img src="../assets/molgae/breed-sheet.png" width="3840" height="2240" alt="v0.1 임시 강아지 그림 시트 — 둥근 도형으로 그린 3개 견종의 8방향 모습" loading="lazy" />
+        <figcaption class="media-cap">이전(v0.1 임시 그래픽) — 친구 테스트에서 "못생겼다"는 반응을 받은 그림. 3개 견종을 8방향으로 그렸습니다.</figcaption>
       </figure>
 
       <figure class="media-frame">
         <img src="../assets/molgae/studio-16-breeds.png" width="1060" height="788" alt="강아지 스튜디오에서 만든 픽셀 강아지 16개 견종이 4줄로 놓인 모습" loading="lazy" />
-        <figcaption class="media-cap">지금(스튜디오 작업 중) — 3D 모델을 픽셀 그림으로 바꾼 16개 견종. 웰시코기·치와와·골든리트리버·래브라도리트리버 / 닥스훈트·그레이하운드·포인터·와이어폭스테리어 / 말티즈·토이푸들·포메라니안·비숑 프리제 / 시츄·요크셔테리어·진돗개·시바견.</figcaption>
+        <figcaption class="media-cap">지금(스튜디오 작업 중) — 3D 모델을 픽셀 그림으로 바꾼 16개 견종. 웰시코기·치와와·골든리트리버·래브라도리트리버 / 닥스훈트·그레이하운드·포인터·와이어폭스테리어 / 말티즈·토이푸들·포메라니안·비숑프리제 / 시추·요크셔테리어·진돗개·시바견.</figcaption>
       </figure>
 
       <figure class="figure-card" data-island="./islands/seg-figure.js">
@@ -115,14 +116,14 @@
         </div>
         <div class="figure-stage">
           <div class="figure-panel" data-active="true">
-            <dl class="figure-kv"><dt>문제</dt><dd>리뷰어가 없어 확인 안 된 코드가 master에 들어갈 수 있음</dd></dl>
-            <dl class="figure-kv"><dt>결정</dt><dd>PR로만 변경 · PR마다 빌드 CI · 하루치 작업을 PR 하나로</dd></dl>
-            <dl class="figure-kv"><dt>결과</dt><dd>12/2~12/11 PR 25개 머지 · 빠진 커밋은 cherry-pick PR로 복구</dd></dl>
+            <dl class="figure-kv"><dt>문제</dt><dd>리뷰어가 없어 검증되지 않은 코드가 master에 들어갈 수 있음</dd></dl>
+            <dl class="figure-kv"><dt>결정</dt><dd>PR로만 변경 · PR마다 빌드 CI · 하루치 작업을 PR 기본 단위로</dd></dl>
+            <dl class="figure-kv"><dt>결과</dt><dd>2026.12.02 – 12.11 PR 25개 머지 · 빠진 커밋은 cherry-pick PR로 복구</dd></dl>
           </div>
           <div class="figure-panel" data-active="false">
             <dl class="figure-kv"><dt>문제</dt><dd>Render 무료 플랜 · 15분 미접속 시 서버 절전</dd></dl>
             <dl class="figure-kv"><dt>결정</dt><dd>'깨우는 중' 안내 + 5초마다 자동 재연결</dd></dl>
-            <dl class="figure-kv"><dt>다음</dt><dd>깨어나는 시간과 그사이 나가는 사람 수 측정</dd></dl>
+            <dl class="figure-kv"><dt>다음</dt><dd>깨어나는 시간과 그사이 이탈하는 사용자 수 측정</dd></dl>
           </div>
           <div class="figure-panel" data-active="false">
             <dl class="figure-kv"><dt>반영</dt><dd>넓다 → 맵 축소 · 작다 → 기본 배율 상향과 배율 바</dd></dl>
