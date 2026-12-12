@@ -951,3 +951,46 @@ p.muted,
     transition: none !important;
   }
 }
+
+/* 경험 블록 */
+.exp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exp-block + .exp-block {
+  margin-top: 36px;
+}
+
+.exp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.exp-block .plain-desc {
+  margin: 0;
+}
+
+.exp-cycle th {
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .exp-cycle tr {
+    display: block;
+  }
+
+  .exp-cycle th,
+  .exp-cycle td {
+    display: block;
+    width: auto;
+  }
+
+  .exp-cycle th {
+    padding-bottom: 0;
+  }
+}
