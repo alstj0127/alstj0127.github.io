@@ -505,6 +505,12 @@ p.muted,
   font-variant-numeric: tabular-nums;
 }
 
+/* 줄 사이 개행 문자가 빈 줄로 보이지 않게 */
+.code-body > code {
+  display: block;
+  white-space: normal;
+}
+
 .code-line {
   display: grid;
   grid-template-columns: 40px 1fr;
